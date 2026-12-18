@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Typing Car Racing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar / Mobile Bottom Navbar -->
+    <header class="navbar" id="navbar" role="banner">
+      <div class="nav-brand" id="btnHome" title="Restart Race">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <rect x="2" y="5" width="24" height="18" rx="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 14h14M10 10l4 4-4 4" stroke="#E2B714" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-title">typing<span class="brand-accent">car</span>racing</span>
+      </div>
+
+      <!-- Monkeytype-style compact settings bar -->
+      <nav class="mt-toolbar" id="mtToolbar" aria-label="Game Settings">
+        <!-- Modes -->
+        <div class="tb-group" data-group="mode">
+          <button class="tb-btn active" data-mode="bots" title="Race against 4 AI cars">bots</button>
+          <button class="tb-btn" data-mode="ghost" title="Race against your personal best ghost">ghost</button>
+          <button class="tb-btn" data-mode="time" title="Timed sprint">time</button>
+          <button class="tb-btn" data-mode="practice" title="Free typing practice">practice</button>
+        </div>
+
+        <span class="tb-sep" id="subSep"></span>
+
+        <!-- Sub-options: Bot difficulty or Time duration -->
+        <div class="tb-group" id="subGroupBots" data-group="difficulty">
+          <button class="tb-btn" data-difficulty="easy">easy</button>
+          <button class="tb-btn active" data-difficulty="medium">med</button>
+          <button class="tb-btn" data-difficulty="hard">hard</button>
+        </div>
+        <div class="tb-group hidden" id="subGroupTime" data-group="duration">
+          <button class="tb-btn active" data-duration="30">30s</button>
+          <button class="tb-btn" data-duration="60">60s</button>
+        </div>
+
+        <span class="tb-sep"></span>
+
+        <!-- Levels -->
+        <div class="tb-group" data-group="level">
+          <button class="tb-btn" data-level="words">words</button>
+          <button class="tb-btn active" data-level="sentences">sentences</button>
+          <button class="tb-btn" data-level="stories">stories</button>
+          <button class="tb-btn" data-level="symbols">!@#</button>
+        </div>
+
+        <span class="tb-sep"></span>
+
+        <!-- Topics -->
+        <div class="tb-group" data-group="topic">
+          <button class="tb-btn active" data-topic="stories">stories</button>
+          <button class="tb-btn" data-topic="quotes">quotes</button>
+          <button class="tb-btn" data-topic="movies">movies</button>
+          <button class="tb-btn" data-topic="coding">coding</button>
+        </div>
+      </nav>
+
+      <!-- Right utility controls -->
+      <div class="nav-actions">
+        <div class="pb-chip" id="pbChip" title="Personal Best WPM">
+          <span class="pb-label">PB</span>
+          <span class="pb-val" id="pbValue">--</span>
+        </div>
+        <button class="icon-btn" id="btnSettingsMobile" title="Settings" aria-label="Open Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnSound" title="Toggle Engine & Key Sounds" aria-label="Toggle Sound">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">
+          <svg id="themeSunIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="themeMoonIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnRestart" title="Restart Race (Tab)" aria-label="Restart Race">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Single-Screen Workspace -->
+    <main class="main-stage" id="mainStage">
+      <!-- Nitro Type Style Race Viewport -->
+      <section class="race-viewport" id="raceViewport" aria-label="Race Track">
+        <div class="race-frame" id="raceFrame">
+          <canvas id="raceCanvas"></canvas>
+
+          <!-- Top-Left HUD Box (WPM + Position + Accuracy) -->
+          <div class="hud-top-left">
+            <div class="hud-box hud-wpm">
+              <span class="hud-num" id="hudWpm">0</span>
+              <span class="hud-unit">WPM</span>
+            </div>
+            <div class="hud-pos-badge" id="hudRank">1st</div>
+            <div class="hud-box hud-acc" id="hudAccBox">
+              <span class="hud-unit">ACC</span>
+              <span class="hud-num-sm" id="hudAcc">100%</span>
+            </div>
+          </div>
+
+          <!-- Top-Center Progress Strip -->
+          <div class="hud-progress-wrap" id="hudProgressWrap">
+            <div class="hud-progress-track">
+              <div class="hud-progress-fill" id="hudProgressFill"></div>
+            </div>
+          </div>
+
+          <!-- Top-Right HUD Box (Timer + Nitro Streak indicator) -->
+          <div class="hud-top-right">
+            <div class="hud-nitro-pill" id="hudNitroPill" title="Type 12 clean words in a row for automatic Nitro">
+              <span class="nitro-bolt">&#9889;</span>
+              <div class="nitro-bar-track">
+                <div class="nitro-bar-fill" id="hudNitroFill"></div>
+              </div>
+              <span class="nitro-count" id="hudNitroText">0/12</span>
+            </div>
+            <div class="hud-box hud-timer">
+              <span class="hud-num-sm" id="hudTimer">0:00.0</span>
+            </div>
+          </div>
+
+          <!-- Nitro Active Banner -->
+          <div class="nitro-toast" id="nitroToast">NITRO BOOST!</div>
+
+          <!-- Subtle Start-on-Type Prompt Banner -->
+          <div class="start-hint-pill" id="startHintPill">
+            <span class="pulse-dot"></span>
+            <span>Start typing to launch the race</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monkeytype Serika Typing Area (No visible input box!) -->
+      <section class="typing-stage" id="typingStage" aria-label="Typing Area">
+        <div class="typing-meta-row">
+          <span class="mt-live" id="mtLive" aria-live="off"></span>
+          <span class="meta-pill" id="metaModeLabel">bots &middot; med (50 wpm)</span>
+          <span class="meta-pill" id="metaTopicLabel">stories &middot; sentences</span>
+          <span class="meta-pill meta-ghost hidden" id="metaGhostLabel">no ghost saved yet</span>
+        </div>
+
+        <div class="typing-box" id="typingBox" tabindex="0" role="textbox" aria-label="Type the passage shown">
+          <!-- Hidden mobile/IME input positioned invisibly behind text -->
+          <input
+            type="text"
+            id="hiddenInput"
+            class="hidden-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="text"
+            enterkeyhint="next"
+            aria-label="Typing input"
+          />
+
+          <div class="words-viewport" id="wordsViewport">
+            <div class="caret" id="caret" aria-hidden="true"></div>
+            <div class="words-container" id="wordsContainer"></div>
+          </div>
+
+          <div class="focus-overlay hidden" id="focusOverlay">
+            <span>Click or tap here to focus and type</span>
+          </div>
+        </div>
+
+        <div class="mt-restart-row">
+          <button class="mt-restart" id="btnRestartBelow" title="Restart Race" aria-label="Restart Race" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <footer class="mt-footer" id="mtFooter">
+        <span><kbd>tab</kbd> + <kbd>enter</kbd> - restart race</span>
+        <span><kbd>ctrl</kbd> + <kbd>backspace</kbd> - delete word</span>
+      </footer>
+    </main>
+
+    <!-- Mobile Settings Drawer -->
+    <div class="drawer-backdrop hidden" id="mobileDrawerBackdrop">
+      <div class="mobile-drawer" role="dialog" aria-label="Game Settings">
+        <div class="drawer-header">
+          <h3>Race Settings</h3>
+          <button class="drawer-close" id="btnCloseDrawer" aria-label="Close">&times;</button>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-label">Mode</div>
+          <div class="drawer-pills" data-mobile-group="mode">
+            <button class="tb-btn active" data-mode="bots">Bots</button>
+            <button class="tb-btn" data-mode="ghost">Ghost</button>
+            <button class="tb-btn" data-mode="time">Time</button>
+            <button class="tb-btn" data-mode="practice">Practice</button>
+          </div>
+        </div>
+        <div class="drawer-section" id="mobileDiffSection">
+          <div class="drawer-label">Bot Difficulty</div>
+          <div class="drawer-pills" data-mobile-group="difficulty">
+            <button class="tb-btn" data-difficulty="easy">Easy (30)</button>
+            <button class="tb-btn active" data-difficulty="medium">Med (50)</button>
+            <button class="tb-btn" data-difficulty="hard">Hard (80)</button>
+          </div>
+        </div>
+        <div class="drawer-section hidden" id="mobileTimeSection">
+          <div class="drawer-label">Duration</div>
+          <div class="drawer-pills" data-mobile-group="duration">
+            <button class="tb-btn active" data-duration="30">30 sec</button>
+            <button class="tb-btn" data-duration="60">60 sec</button>
+          </div>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-label">Level</div>
+          <div class="drawer-pills" data-mobile-group="level">
+            <button class="tb-btn" data-level="words">Words</button>
+            <button class="tb-btn active" data-level="sentences">Sentences</button>
+            <button class="tb-btn" data-level="stories">Stories</button>
+            <button class="tb-btn" data-level="symbols">Symbols !@#</button>
+          </div>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-label">Topic</div>
+          <div class="drawer-pills" data-mobile-group="topic">
+            <button class="tb-btn active" data-topic="stories">Stories</button>
+            <button class="tb-btn" data-topic="quotes">Quotes</button>
+            <button class="tb-btn" data-topic="movies">Movies</button>
+            <button class="tb-btn" data-topic="coding">Coding</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nitro Type Style Race Results Overlay -->
+    <div class="results-backdrop hidden" id="resultsBackdrop" role="dialog" aria-modal="true" aria-labelledby="resultsTitle">
+      <div class="results-card">
+        <div class="results-header">
+          <div class="results-header-left">
+            <div class="results-flag-circle" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="32" height="32">
+                <g transform="translate(4,6)">
+                  <line x1="12" y1="34" x2="28" y2="4" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="28" y1="34" x2="12" y2="4" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
+                  <g transform="rotate(-24 14 14)">
+                    <rect x="2" y="6" width="16" height="11" fill="#fff" stroke="#1E2A6E" stroke-width="1.4"/>
+                    <rect x="2" y="6" width="4" height="3.7" fill="#1E2A6E"/><rect x="10" y="6" width="4" height="3.7" fill="#1E2A6E"/>
+                    <rect x="6" y="9.7" width="4" height="3.7" fill="#1E2A6E"/><rect x="14" y="9.7" width="4" height="3.7" fill="#1E2A6E"/>
+                    <rect x="2" y="13.4" width="4" height="3.6" fill="#1E2A6E"/><rect x="10" y="13.4" width="4" height="3.6" fill="#1E2A6E"/>
+                  </g>
+                  <g transform="rotate(24 26 14)">
+                    <rect x="22" y="6" width="16" height="11" fill="#fff" stroke="#1E2A6E" stroke-width="1.4"/>
+                    <rect x="22" y="6" width="4" height="3.7" fill="#1E2A6E"/><rect x="30" y="6" width="4" height="3.7" fill="#1E2A6E"/>
+                    <rect x="26" y="9.7" width="4" height="3.7" fill="#1E2A6E"/><rect x="34" y="9.7" width="4" height="3.7" fill="#1E2A6E"/>
+                    <rect x="22" y="13.4" width="4" height="3.6" fill="#1E2A6E"/><rect x="30" y="13.4" width="4" height="3.6" fill="#1E2A6E"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="results-banner">
+              <h2 id="resultsTitle">Race Results</h2>
+            </div>
+            <div class="results-red-stripe" aria-hidden="true"></div>
+          </div>
+
+          <button class="btn-race-again" id="btnRaceAgain">RACE AGAIN</button>
+        </div>
+
+        <div class="results-body">
+          <!-- Primary 2x2 Stats Grid (matches Nitro Type video) -->
+          <div class="results-grid">
+            <div class="result-cell">
+              <span class="result-label">Placed:</span>
+              <span class="result-value" id="resPlaced">1/5</span>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">Time:</span>
+              <span class="result-value" id="resTime">0:00.00</span>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">Speed:</span>
+              <span class="result-value" id="resWpm">0.0 <small>WPM</small></span>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">Accuracy:</span>
+              <span class="result-value" id="resAcc">100.0%</span>
+            </div>
+          </div>
+
+          <!-- Extra badges row (PB / Nitro / Words) -->
+          <div class="results-sub-bar">
+            <span class="sub-stat" id="resNitroUsed">Nitro Boosts: 0</span>
+            <span class="sub-stat" id="resWordsTyped">Words: 0</span>
+            <span class="sub-stat pb-badge hidden" id="resNewPb">&#9733; NEW PERSONAL BEST!</span>
+            <span class="sub-stat ghost-badge hidden" id="resGhostSaved">Ghost Record Updated</span>
+          </div>
+
+          <!-- Standings + WPM Sparkline -->
+          <div class="results-lower">
+            <div class="standings-panel">
+              <div class="panel-title">Finishing Order</div>
+              <div class="standings-list" id="standingsList"></div>
+            </div>
+            <div class="chart-panel">
+              <div class="panel-title">Speed Over Time (WPM)</div>
+              <canvas id="wpmChartCanvas" width="320" height="145"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/texts.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
