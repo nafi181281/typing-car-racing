@@ -1358,3 +1358,26 @@ html, body {
   border-radius: 4px;
 }
 .player-name-chip:hover { color: var(--text-ui); }
+
+/* ---------- Visit counter chip (top-right corner) ---------- */
+.visit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-sub);
+  color: var(--text-muted);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.visit-val { color: var(--accent); font-family: var(--font-mono); }
+[data-theme="light"] .visit-val { color: #b58c00; }
+.visit-today { font-family: var(--font-mono); font-size: 0.7rem; }
+@media (max-width: 1700px) {
+  .visit-today { display: none; }
+}
+@media (max-width: 760px) {
+  .visit-chip { padding: 4px 7px; font-size: 0.7rem; }
+}
