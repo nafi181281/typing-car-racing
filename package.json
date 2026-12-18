@@ -1,0 +1,15 @@
+{
+  "name": "typing-car-racing",
+  "version": "1.0.0",
+  "description": "Typing Car Racing - Nitro Type night-rain race track with Monkeytype Serika typing experience",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
