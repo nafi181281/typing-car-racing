@@ -120,6 +120,13 @@ function summary() {
   };
 }
 
+// Small public counter for the game page (only totals, no visitor details)
+app.get('/api/visits', (req, res) => {
+  const today = todayKey();
+  res.set('Cache-Control', 'no-store');
+  res.json({ total: stats.total, today: stats.days[today] ? stats.days[today].visits : 0 });
+});
+
 app.get('/api/stats', (req, res) => {
   if (!checkKey(req, res)) return;
   res.json(summary());
