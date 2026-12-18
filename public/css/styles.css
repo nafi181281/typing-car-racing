@@ -1281,10 +1281,80 @@ html, body {
   .start-hint-pill {
     top: 50px;
   }
-  .mt-footer {
+  .mt-footer > span {
     display: none;
   }
   .mt-restart-row {
     margin-top: 6px;
   }
 }
+
+/* ==========================================================================
+   Racer name entry
+   ========================================================================== */
+.name-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 21, 23, 0.82);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
+}
+.name-backdrop.hidden { display: none; }
+.name-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 26px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-ui);
+}
+.name-card h2 { margin: 0; font-size: 20px; color: var(--text-ui); }
+.name-card p { margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.name-card input {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: var(--bg-elevated);
+  color: var(--text-correct);
+  caret-color: var(--caret);
+  outline: none;
+}
+.name-card input:focus { border-color: var(--accent); }
+.name-card input.invalid { border-color: var(--error); }
+.name-start-btn {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #1d1e20;
+  cursor: pointer;
+}
+.name-start-btn:hover { filter: brightness(1.08); }
+.player-name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.player-name-chip:hover { color: var(--text-ui); }
