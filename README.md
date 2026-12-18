@@ -1,0 +1,55 @@
+# Typing Car Racing
+
+A responsive browser-based typing racing game combining a **Nitro Type night-rain 2.5D highway race track** with **Monkeytype's Serika typing experience**.
+
+## Features
+
+- **Start on First Keystroke**: All 5 supercars idle on the starting grid with pulsing signal lights until you type the first character — then the lights flash green (`GO!`) and the race launches immediately.
+- **Realistic Night-Rain Race Track**: High-DPI HTML5 Canvas featuring dusk-brown sky, slanted rain streaks, parallax hills and forest trees, glowing streetlamps, white guardrails, beveled red/white curbs, wet asphalt reflections, 5 aerodynamic GT supercars with spinning 5-spoke alloys, and an embedded automotive analog speedometer.
+- **Monkeytype Serika Typing Engine**: Borderless 3-line `Roboto Mono` typing area, smooth gliding caret, automatic smooth line scrolling, Dark & Light theme toggle, and full mobile virtual keyboard support via an invisible input layer.
+- **Automatic Nitro Boost**: Type **12 words in a row without mistakes** to automatically ignite Nitro flames and surge forward. Any mistake resets the streak.
+- **4 Game Modes**:
+  - **Bots** — Race against 4 AI cars (Easy 30 WPM, Medium 50 WPM, Hard 80 WPM).
+  - **Ghost** — Records your exact timestamped progress curve and replays your personal best shadow car.
+  - **Time** — 30s or 60s endless sprint.
+  - **Practice** — No timer or opponents, pure relaxed typing.
+- **Curated Multi-Topic Library**: Stories, Famous Quotes, Movie Dialogues, and Coding across Words, Sentences, Stories, and Symbols (`!@#`), with anti-repeat selection.
+- **Nitro Type Style Race Results**: Shows finishing placement, time, WPM, accuracy, 5-car standings, WPM-over-time sparkline graph, and `localStorage` Personal Best & Ghost persistence.
+
+## Project Structure
+
+```text
+typing-car-racing/
+├── package.json      # Node.js config & scripts
+├── server.js         # Express static server
+├── public/
+│   ├── index.html    # Entry point
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       ├── texts.js
+│       ├── renderer.js
+│       └── app.js
+└── README.md
+```
+
+## How to Run (Node.js)
+
+```bash
+npm install
+npm start
+```
+
+Then open http://localhost:3000 (change port: `PORT=4000 npm start`).
+
+Press `Tab` then `Enter` to restart (like Monkeytype).
+
+## Visit Stats
+
+The server counts every time someone opens the game, per day and per year (time zone `Asia/Dhaka`).
+
+- Open http://localhost:3000/stats to see today, yesterday, this month, this year, all-time totals, a 30-day chart and per-year table.
+- JSON version: `/api/stats`
+- Lock the page with a key: `STATS_KEY=yourkey npm start`, then open `/stats?key=yourkey`
+- Change time zone: `STATS_TZ=Europe/London npm start`
+- Data is saved in `data/visits.json`. On hosts that wipe files on restart, point `STATS_DIR` to a persistent disk.
