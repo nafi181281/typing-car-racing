@@ -1646,7 +1646,28 @@
     }
   }
 
+  // Visit counter in the top-right corner
+  function loadVisitCount() {
+    const totalEl = document.getElementById('visitTotal');
+    const todayEl = document.getElementById('visitToday');
+    if (!totalEl) return;
+    fetch('api/visits', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject()))
+      .then(v => {
+        totalEl.textContent = Number(v.total || 0).toLocaleString();
+        const t = Number(v.today || 0).toLocaleString();
+        if (todayEl) todayEl.textContent = '(' + t + ' today)';
+        const chip = document.getElementById('visitChip');
+        if (chip) chip.title = 'Total visits: ' + totalEl.textContent + ' · Today: ' + t;
+      })
+      .catch(() => {
+        const chip = document.getElementById('visitChip');
+        if (chip) chip.style.display = 'none';
+      });
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
+    loadVisitCount();
     global.tcrApp = new TypingCarRacingApp();
   });
 })(window);
