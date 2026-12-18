@@ -1,0 +1,1290 @@
+/* ==========================================================================
+   Typing Car Racing — Monkeytype Serika + Nitro Type Night-Rain Theme
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --font-ui: 'Lexend Deca', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Monkeytype Serika — Dark Mode (Default) */
+  --bg-main: #323437;
+  --bg-sub: #2c2e31;
+  --bg-elevated: #25272a;
+  --text-untyped: #646669;
+  --text-correct: #D1D0C5;
+  --text-ui: #D1D0C5;
+  --text-muted: #7e8186;
+  --caret: #E2B714;
+  --accent: #E2B714;
+  --error: #CA4754;
+  --error-extra: #7E2A33;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+
+  /* Race & HUD Palette (Nitro Type Night-Rain) */
+  --frame-teal: #2BA89C;
+  --hud-navy: #1C2340;
+  --you-green: #3DB54A;
+  --nitro-start: #FF8A00;
+  --nitro-end: #FFD54F;
+
+  /* Race Results Palette */
+  --res-backdrop: rgba(233, 243, 241, 0.94);
+  --res-card: #FFFFFF;
+  --res-header: #1F8F8A;
+  --res-stripe: #D32F2F;
+  --res-label: #555B5E;
+  --res-num: #1B8FA0;
+  --res-btn: #C8283A;
+  --res-divider: #E0E6E5;
+
+  /* Sizing */
+  --nav-h: 54px;
+  --app-vh: 100dvh;
+}
+
+[data-theme="light"] {
+  --bg-main: #E1E1E3;
+  --bg-sub: #D3D4D8;
+  --bg-elevated: #CBCBD0;
+  --text-untyped: #AAAEB3;
+  --text-correct: #323437;
+  --text-ui: #323437;
+  --text-muted: #6E7176;
+  --caret: #E2B714;
+  --accent: #E2B714;
+  --error: #DA3333;
+  --error-extra: #9E1F28;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: var(--app-vh, 100dvh);
+  overflow: hidden;
+  background: var(--bg-main);
+  color: var(--text-ui);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   App Layout — Guaranteed Single-Screen Fit (No Scrolling During Race)
+   ========================================================================== */
+
+.app-shell {
+  width: 100%;
+  height: var(--app-vh, 100dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(10px, 2vw, 24px);
+}
+
+/* ==========================================================================
+   Navbar & Monkeytype Settings Toolbar
+   ========================================================================== */
+
+.navbar {
+  height: var(--nav-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  user-select: none;
+  z-index: 30;
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  color: var(--text-ui);
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  letter-spacing: -0.02em;
+  color: var(--text-ui);
+}
+
+.brand-accent {
+  color: var(--accent);
+}
+
+.mt-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-sub);
+  padding: 4px 10px;
+  border-radius: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+.mt-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.tb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tb-sep {
+  width: 3px;
+  height: 16px;
+  border-radius: 99px;
+  background: var(--bg-main);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.tb-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.tb-btn:hover {
+  color: var(--text-ui);
+}
+
+.tb-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-theme="light"] .tb-btn.active {
+  background: #323437;
+  color: var(--accent);
+}
+
+.nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-sub);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.pb-label {
+  color: var(--text-muted);
+}
+
+.pb-val {
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+[data-theme="light"] .pb-val {
+  color: #b58c00;
+}
+
+.icon-btn {
+  appearance: none;
+  border: none;
+  background: var(--bg-sub);
+  color: var(--text-muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.icon-btn:hover {
+  color: var(--text-ui);
+  background: var(--bg-elevated);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+#btnSettingsMobile {
+  display: none;
+}
+
+/* ==========================================================================
+   Main Single-Screen Stage (Race Top + Typing Bottom)
+   ========================================================================== */
+
+.main-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: clamp(8px, 1.4vh, 18px);
+  padding-bottom: clamp(8px, 1.4vh, 16px);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Race Viewport (Nitro Type Teal Frame + Canvas + HUD)
+   ========================================================================== */
+
+.race-viewport {
+  flex: 0 0 auto;
+  width: 100%;
+  height: clamp(195px, 47vh, 430px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 170px;
+}
+
+.race-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 4px solid var(--frame-teal);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #4B5056;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+#raceCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* HUD Overlays */
+.hud-top-left,
+.hud-top-right {
+  position: absolute;
+  top: clamp(8px, 1.4vw, 14px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hud-top-left {
+  left: clamp(8px, 1.4vw, 14px);
+}
+
+.hud-top-right {
+  right: clamp(8px, 1.4vw, 14px);
+}
+
+.hud-box {
+  background: var(--hud-navy);
+  color: #FFFFFF;
+  border-radius: 7px;
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hud-wpm {
+  min-width: clamp(84px, 10vw, 114px);
+  justify-content: center;
+}
+
+.hud-num {
+  font-family: var(--font-ui);
+  font-size: clamp(1.05rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-num-sm {
+  font-family: var(--font-mono);
+  font-size: clamp(0.82rem, 1.4vw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-unit {
+  font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+.hud-pos-badge {
+  background: var(--you-green);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: clamp(0.76rem, 1.3vw, 0.95rem);
+  padding: 5px 11px;
+  border-radius: 7px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Progress Bar top center */
+.hud-progress-wrap {
+  position: absolute;
+  top: clamp(12px, 1.6vw, 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(100px, 22vw, 240px);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hud-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(28, 35, 64, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #2BA89C, #3DB54A, #FFD54F);
+  border-radius: 99px;
+  transition: width 0.12s linear;
+}
+
+/* Nitro Streak Pill */
+.hud-nitro-pill {
+  background: rgba(28, 35, 64, 0.92);
+  color: #FFFFFF;
+  border-radius: 7px;
+  padding: 5px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 213, 79, 0.28);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.hud-nitro-pill.active {
+  border-color: #FFD54F;
+  box-shadow: 0 0 16px rgba(255, 138, 0, 0.75);
+}
+
+.nitro-bolt {
+  color: #FFD54F;
+  font-size: 0.88rem;
+  line-height: 1;
+}
+
+.nitro-bar-track {
+  width: clamp(38px, 6vw, 66px);
+  height: 7px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.nitro-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--nitro-start), var(--nitro-end));
+  border-radius: 99px;
+  transition: width 0.15s ease;
+}
+
+.nitro-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #FFD54F;
+  min-width: 28px;
+  text-align: right;
+}
+
+/* Nitro Active Toast */
+.nitro-toast {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.85);
+  background: linear-gradient(90deg, #FF6D00, #FF8A00, #FFD54F);
+  color: #1A1200;
+  font-weight: 800;
+  font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+  letter-spacing: 0.12em;
+  padding: 5px 16px;
+  border-radius: 99px;
+  box-shadow: 0 0 22px rgba(255, 138, 0, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 6;
+}
+
+.nitro-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* Start-on-first-keystroke subtle hint pill */
+.start-hint-pill {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(28, 35, 64, 0.88);
+  color: #FFFFFF;
+  font-size: clamp(0.72rem, 1.2vw, 0.84rem);
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(226, 183, 20, 0.55);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.start-hint-pill.hidden-hint {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #E2B714;
+  box-shadow: 0 0 10px #E2B714;
+  animation: pulseDot 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.55; }
+}
+
+/* ==========================================================================
+   Monkeytype Serika Typing Area (Clean, Borderless, 3-4 Lines)
+   ========================================================================== */
+
+.typing-stage {
+  flex: 0 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin-top: clamp(14px, 5vh, 56px);
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 4px;
+}
+
+.typing-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: clamp(6px, 1vh, 12px);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.meta-pill {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.meta-ghost {
+  color: #4dd0e1;
+}
+
+.meta-hint {
+  margin-left: auto;
+  opacity: 0.8;
+}
+
+.meta-hint kbd {
+  background: var(--bg-sub);
+  color: var(--text-ui);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* Completely borderless Monkeytype typing zone */
+.typing-box {
+  position: relative;
+  width: 100%;
+  cursor: text;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Invisible mobile keyboard input behind text */
+.hidden-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px; /* Prevents iOS auto-zoom on focus */
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.words-viewport {
+  position: relative;
+  width: 100%;
+  /* Strictly 3.3 lines visible, smooth line scrolling */
+  --typing-font-size: clamp(1.22rem, 2.35vw, 1.85rem);
+  --typing-line-height: 1.58;
+  height: calc(var(--typing-font-size) * var(--typing-line-height) * 3.15);
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.words-container {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 0.56em;
+  row-gap: 0;
+  font-family: var(--font-mono);
+  font-size: var(--typing-font-size);
+  line-height: var(--typing-line-height);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-untyped);
+  transform: translateY(0px);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.word {
+  display: inline-flex;
+  position: relative;
+  border-bottom: 2px solid transparent;
+}
+
+.word.error-word {
+  border-bottom-color: var(--error);
+}
+
+.letter {
+  display: inline-block;
+  color: var(--text-untyped);
+  transition: color 0.06s ease;
+}
+
+.letter.correct {
+  color: var(--text-correct);
+}
+
+.letter.incorrect {
+  color: var(--error);
+}
+
+.letter.extra {
+  color: var(--error-extra);
+}
+
+/* Smooth Gliding Monkeytype Caret */
+.caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5px;
+  height: calc(var(--typing-font-size) * 1.24);
+  background: var(--caret);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 4;
+  transition: transform 0.075s cubic-bezier(0.25, 0.8, 0.25, 1);
+  animation: caretBlink 1.05s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(226, 183, 20, 0.45);
+}
+
+.caret.typing {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes caretBlink {
+  0%, 45%, 100% { opacity: 1; }
+  55%, 90% { opacity: 0.12; }
+}
+
+.focus-overlay {
+  position: absolute;
+  inset: -6px;
+  background: rgba(50, 52, 55, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-ui);
+  font-size: 0.95rem;
+  font-weight: 500;
+  z-index: 8;
+  cursor: pointer;
+}
+
+[data-theme="light"] .focus-overlay {
+  background: rgba(225, 225, 227, 0.78);
+}
+
+/* ==========================================================================
+   Nitro Type Style Race Results Screen
+   ========================================================================== */
+
+.results-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--res-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vw, 24px);
+  z-index: 60;
+  animation: fadeIn 0.22s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.results-card {
+  width: 100%;
+  max-width: 780px;
+  max-height: calc(var(--app-vh, 100dvh) - 24px);
+  background: var(--res-card);
+  border-radius: 10px;
+  box-shadow: 0 22px 60px rgba(15, 38, 42, 0.22);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #222;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #F4F8F7;
+  border-bottom: 1px solid var(--res-divider);
+  padding-right: clamp(12px, 2.4vw, 24px);
+  min-height: 68px;
+  flex-shrink: 0;
+}
+
+.results-header-left {
+  display: flex;
+  align-items: center;
+  height: 68px;
+  position: relative;
+}
+
+.results-flag-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--res-header);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 14px;
+  z-index: 3;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.results-banner {
+  background: var(--res-header);
+  color: #FFFFFF;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 34px 0 26px;
+  margin-left: -16px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  z-index: 2;
+}
+
+.results-banner h2 {
+  font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.results-red-stripe {
+  width: 14px;
+  height: 48px;
+  background: var(--res-stripe);
+  margin-left: -10px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  z-index: 1;
+}
+
+.btn-race-again {
+  appearance: none;
+  border: none;
+  background: var(--res-btn);
+  color: #FFFFFF;
+  font-family: var(--font-ui);
+  font-size: clamp(0.76rem, 1.2vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 11px 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(200, 40, 58, 0.35);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-race-again:hover {
+  background: #b01e2e;
+  transform: translateY(-1px);
+}
+
+.btn-race-again:active {
+  transform: translateY(0);
+}
+
+.results-body {
+  padding: clamp(14px, 2.2vw, 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Exact Nitro Type 2x2 Primary Grid */
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--res-divider);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.result-cell {
+  padding: clamp(12px, 2vw, 18px) 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--res-divider);
+  border-right: 1px solid var(--res-divider);
+}
+
+.result-cell:nth-child(2n) {
+  border-right: none;
+}
+
+.result-cell:nth-last-child(-n+2) {
+  border-bottom: none;
+}
+
+.result-label {
+  color: var(--res-label);
+  font-size: clamp(0.8rem, 1.3vw, 0.95rem);
+  font-weight: 500;
+}
+
+.result-value {
+  color: var(--res-num);
+  font-size: clamp(1.45rem, 3vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-value small {
+  font-size: 0.55em;
+  font-weight: 700;
+}
+
+.results-sub-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sub-stat {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--res-label);
+  background: #F1F6F5;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.pb-badge {
+  background: #FFF4D1;
+  color: #9A6D00;
+  border: 1px solid #F2C94C;
+}
+
+.ghost-badge {
+  background: #E0F7FA;
+  color: #006978;
+}
+
+/* Lower Standings + Sparkline */
+.results-lower {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.standings-panel,
+.chart-panel {
+  border: 1px solid var(--res-divider);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #FAFDFC;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--res-label);
+}
+
+.standings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.standing-row {
+  display: grid;
+  grid-template-columns: 28px 46px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  background: #FFFFFF;
+  border: 1px solid #EAF0EF;
+}
+
+.standing-row.is-you {
+  background: #EDF9F0;
+  border-color: #3DB54A;
+  font-weight: 700;
+}
+
+.st-rank {
+  font-weight: 800;
+  color: var(--res-num);
+  text-align: center;
+}
+
+.standing-row.is-you .st-rank {
+  color: #2A8C35;
+}
+
+.st-car-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-name {
+  color: #252A2E;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-wpm {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--res-num);
+  font-size: 0.78rem;
+}
+
+.st-time {
+  font-family: var(--font-mono);
+  color: var(--res-label);
+  font-size: 0.74rem;
+  min-width: 50px;
+  text-align: right;
+}
+
+#wpmChartCanvas {
+  width: 100%;
+  height: 145px;
+  display: block;
+}
+
+/* ==========================================================================
+   Mobile Settings Drawer
+   ========================================================================== */
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mobile-drawer {
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-main);
+  border-top: 2px solid var(--frame-teal);
+  border-radius: 16px 16px 0 0;
+  padding: 16px 18px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.drawer-close {
+  appearance: none;
+  border: none;
+  background: var(--bg-sub);
+  color: var(--text-ui);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.drawer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drawer-pills .tb-btn {
+  background: var(--bg-sub);
+  padding: 7px 12px;
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints — Mobile Bottom Navbar + Zero Scroll
+   ========================================================================== */
+
+@media (max-width: 980px) {
+  .brand-title {
+    display: none;
+  }
+  .hud-acc {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --nav-h: 50px;
+  }
+
+  .app-shell {
+    padding: 6px 8px 0;
+  }
+
+  /* On mobile, navbar sits at the bottom of the screen! */
+  .navbar {
+    order: 2;
+    background: var(--bg-sub);
+    margin: 0 -8px;
+    padding: 4px 12px calc(4px + env(safe-area-inset-bottom));
+    height: auto;
+    min-height: 50px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .main-stage {
+    order: 1;
+    gap: 8px;
+    padding-bottom: 6px;
+  }
+
+  .mt-toolbar {
+    display: none;
+  }
+
+  #btnSettingsMobile {
+    display: inline-flex;
+  }
+
+  .brand-title {
+    display: inline;
+    font-size: 0.92rem;
+  }
+
+  .race-viewport {
+    height: clamp(165px, 40vh, 270px);
+    min-height: 150px;
+  }
+
+  .race-frame {
+    border-width: 3px;
+    border-radius: 10px;
+  }
+
+  .hud-progress-wrap {
+    display: none;
+  }
+
+  .hud-nitro-pill {
+    padding: 4px 7px;
+  }
+
+  .nitro-bar-track {
+    width: 34px;
+  }
+
+  .words-viewport {
+    --typing-font-size: clamp(1.08rem, 4.4vw, 1.38rem);
+    --typing-line-height: 1.5;
+  }
+
+  .typing-meta-row {
+    margin-bottom: 4px;
+    font-size: 0.72rem;
+  }
+
+  .meta-hint {
+    display: none;
+  }
+
+  .results-lower {
+    grid-template-columns: 1fr;
+  }
+
+  .results-flag-circle {
+    width: 44px;
+    height: 44px;
+    margin-left: 8px;
+  }
+
+  .results-banner {
+    height: 40px;
+    padding: 0 24px 0 20px;
+  }
+
+  .results-red-stripe {
+    height: 40px;
+  }
+
+  .btn-race-again {
+    padding: 9px 14px;
+    font-size: 0.74rem;
+  }
+}
+
+/* Compact viewport when virtual keyboard is open on mobile */
+@media (max-height: 520px) {
+  .race-viewport {
+    height: clamp(128px, 42vh, 190px);
+    min-height: 120px;
+  }
+  .typing-meta-row {
+    display: none;
+  }
+  .start-hint-pill {
+    display: none;
+  }
+  .words-viewport {
+    --typing-font-size: clamp(0.98rem, 3.6vw, 1.2rem);
+    --typing-line-height: 1.42;
+    height: calc(var(--typing-font-size) * var(--typing-line-height) * 2.95);
+  }
+}
+
+
+/* ==========================================================================
+   Monkeytype-style live counter, restart button & footer hints
+   ========================================================================== */
+.typing-meta-row .meta-pill,
+.typing-meta-row .meta-hint {
+  display: none !important;
+}
+
+.typing-meta-row {
+  min-height: 1.6rem;
+}
+
+.mt-live {
+  font-family: var(--font-mono);
+  font-size: clamp(1.05rem, 1.9vw, 1.55rem);
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.mt-live.show {
+  opacity: 1;
+}
+
+.mt-restart-row {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(10px, 2.2vh, 26px);
+}
+
+.mt-restart {
+  background: transparent;
+  border: none;
+  color: var(--text-untyped);
+  padding: 10px 26px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.mt-restart:hover {
+  color: var(--text-ui);
+}
+
+.mt-restart.armed {
+  background: var(--text-ui);
+  color: var(--bg-main);
+}
+
+.mt-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  font-size: 0.76rem;
+  color: var(--text-untyped);
+  user-select: none;
+  padding-top: 8px;
+}
+
+.mt-footer kbd {
+  background: var(--text-untyped);
+  color: var(--bg-main);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 760px) {
+  .start-hint-pill {
+    top: 50px;
+  }
+  .mt-footer {
+    display: none;
+  }
+  .mt-restart-row {
+    margin-top: 6px;
+  }
+}
