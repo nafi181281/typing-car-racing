@@ -11,7 +11,7 @@
   const CAR_MODELS = [
     {
       id: 'bot1',
-      name: 'ApexViper',
+      name: 'Thor',
       bodyTop: '#3B3FC4',
       bodyMid: '#2A2FA0',
       bodyDark: '#161B66',
@@ -23,7 +23,7 @@
     },
     {
       id: 'bot2',
-      name: 'NightDrift',
+      name: 'Ironman',
       bodyTop: '#C5B3DF',
       bodyMid: '#8F78B5',
       bodyDark: '#524075',
@@ -35,7 +35,7 @@
     },
     {
       id: 'bot3',
-      name: 'TurboBlaze',
+      name: 'Hulk',
       bodyTop: '#FF6B45',
       bodyMid: '#E64322',
       bodyDark: '#8F1E09',
@@ -59,7 +59,7 @@
     },
     {
       id: 'bot4',
-      name: 'SilverPulse',
+      name: 'Doom',
       bodyTop: '#DFE6EE',
       bodyMid: '#A5B2C2',
       bodyDark: '#5D6A7A',
@@ -862,7 +862,8 @@
 
       let label = car.name;
       if (isPlayer) {
-        label = state.phase === 'ready' ? 'You' : `#${state.playerRank}`;
+        const pName = car.name || 'You';
+        label = state.phase === 'ready' ? pName : `#${state.playerRank} ${pName}`;
       }
 
       ctx.save();
