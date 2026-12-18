@@ -142,6 +142,11 @@
     }
   }
 
+  const STORAGE_KEY_PLAYER_NAME = 'tcr_player_name';
+  function cleanPlayerName(v) {
+    return String(v || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  }
+
   function saveJson(key, data) {
     try {
       localStorage.setItem(key, JSON.stringify(data));
@@ -176,6 +181,9 @@
       this.ghosts = loadJson(STORAGE_KEY_GHOSTS, {});
       this.sound = new SoundFX();
       this.sound.enabled = !!this.prefs.sound;
+
+      this.playerName = '';
+      try { this.playerName = cleanPlayerName(localStorage.getItem(STORAGE_KEY_PLAYER_NAME)); } catch { /* ignore */ }
 
       this._cacheDom();
       this.renderer = new TCR.RaceRenderer(this.dom.raceCanvas);
@@ -231,7 +239,9 @@
       this._bindEvents();
       this._setupResponsiveViewport();
 
+      this._setupNameEntry();
       this.resetRace();
+      if (!this.playerName) this._openNameModal();
 
       this.lastFrameTime = performance.now();
       requestAnimationFrame((t) => this._loop(t));
@@ -424,6 +434,10 @@
 
       // Global keyboard shortcuts (Tab to restart, Enter on results, auto-focus on desktop typing)
       window.addEventListener('keydown', (e) => {
+        if (this._isNameModalOpen()) {
+          if (e.key === 'Escape' && this.playerName) this._closeNameModal();
+          return;
+        }
         if (!this.dom.mobileDrawerBackdrop.classList.contains('hidden')) {
           if (e.key === 'Escape') {
             this.dom.mobileDrawerBackdrop.classList.add('hidden');
@@ -589,7 +603,64 @@
       }
     }
 
+    _isNameModalOpen() {
+      const m = document.getElementById('nameBackdrop');
+      return !!m && !m.classList.contains('hidden');
+    }
+
+    _setupNameEntry() {
+      const form = document.getElementById('nameForm');
+      const input = document.getElementById('nameInput');
+      const chip = document.getElementById('playerNameChip');
+      this._updateNameChip();
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = cleanPlayerName(input.value);
+          if (!name) {
+            input.classList.add('invalid');
+            input.focus();
+            return;
+          }
+          input.classList.remove('invalid');
+          this.playerName = name;
+          try { localStorage.setItem(STORAGE_KEY_PLAYER_NAME, name); } catch { /* ignore */ }
+          this._updateNameChip();
+          this._closeNameModal();
+          this.resetRace();
+        });
+        input.addEventListener('input', () => input.classList.remove('invalid'));
+      }
+      if (chip) {
+        chip.addEventListener('click', () => {
+          if (this.phase === 'racing') return;
+          this._openNameModal();
+        });
+      }
+    }
+
+    _updateNameChip() {
+      const label = document.getElementById('playerNameLabel');
+      if (label) label.textContent = this.playerName || 'set name';
+    }
+
+    _openNameModal() {
+      const m = document.getElementById('nameBackdrop');
+      const input = document.getElementById('nameInput');
+      if (!m) return;
+      m.classList.remove('hidden');
+      input.value = this.playerName || '';
+      setTimeout(() => input.focus(), 30);
+    }
+
+    _closeNameModal() {
+      const m = document.getElementById('nameBackdrop');
+      if (m) m.classList.add('hidden');
+      this._focusInput();
+    }
+
     _focusInput() {
+      if (this._isNameModalOpen()) return;
       this._resetHiddenSentinel();
       this.dom.hiddenInput.focus({ preventScroll: true });
       this.dom.focusOverlay.classList.add('hidden');
@@ -691,6 +762,7 @@
       this.cars = [];
       const playerTemplate = TCR.CAR_MODELS.find((c) => c.id === 'player');
       this.playerCar = Object.assign({}, playerTemplate, {
+        name: this.playerName || 'You',
         progress: 0,
         targetProgress: 0,
         speed: 0,
@@ -1449,7 +1521,7 @@
             <div class="standing-row ${isYou ? 'is-you' : ''}">
               <span class="st-rank">#${idx + 1}</span>
               <span class="st-car-swatch">${TCR.createMiniCarSvg(car)}</span>
-              <span class="st-name">${isYou ? 'You' : car.name}</span>
+              <span class="st-name">${isYou ? `${this.playerName || 'You'} (you)` : car.name}</span>
               <span class="st-wpm">${Math.round(car.finalWpm)} WPM</span>
               <span class="st-time">${this._formatTime(car.finishTime || finalTime)}</span>
             </div>
