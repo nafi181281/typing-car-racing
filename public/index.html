@@ -198,6 +198,10 @@
       </section>
 
       <footer class="mt-footer" id="mtFooter">
+        <button type="button" class="player-name-chip" id="playerNameChip" title="Change your racer name">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="playerNameLabel">set name</span>
+        </button>
         <span><kbd>tab</kbd> + <kbd>enter</kbd> - restart race</span>
         <span><kbd>ctrl</kbd> + <kbd>backspace</kbd> - delete word</span>
       </footer>
@@ -332,6 +336,16 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Racer name entry -->
+  <div class="name-backdrop hidden" id="nameBackdrop" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+    <form class="name-card" id="nameForm" autocomplete="off">
+      <h2 id="nameTitle">Enter your racer name</h2>
+      <p>Your name goes on your car. You race against Thor, Ironman, Hulk and Doom.</p>
+      <input type="text" id="nameInput" maxlength="14" placeholder="Your name" aria-label="Your racer name" spellcheck="false" />
+      <button type="submit" class="name-start-btn">Start racing</button>
+    </form>
   </div>
 
   <script src="js/texts.js"></script>
