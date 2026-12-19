@@ -182,6 +182,10 @@
       this.sound = new SoundFX();
       this.sound.enabled = !!this.prefs.sound;
 
+      // Multiplayer room race (set by multiplayer.js): { passage, players, youId }
+      this.roomRace = null;
+      this.roomHooks = null;
+
       this.playerName = '';
       try { this.playerName = cleanPlayerName(localStorage.getItem(STORAGE_KEY_PLAYER_NAME)); } catch { /* ignore */ }
 
@@ -434,6 +438,7 @@
 
       // Global keyboard shortcuts (Tab to restart, Enter on results, auto-focus on desktop typing)
       window.addEventListener('keydown', (e) => {
+        if (this._isRoomModalOpen()) return;
         if (this._isNameModalOpen()) {
           if (e.key === 'Escape' && this.playerName) this._closeNameModal();
           return;
@@ -494,6 +499,11 @@
       });
     }
 
+    // The mode used while racing: a room race always plays like a normal race
+    _raceMode() {
+      return this.roomRace ? 'room' : this.prefs.mode;
+    }
+
     _setRestartArmed(on) {
       this.restartArmed = !!on;
       if (this.dom.btnRestartBelow) this.dom.btnRestartBelow.classList.toggle('armed', this.restartArmed);
@@ -507,9 +517,9 @@
         return;
       }
       let txt;
-      if (this.prefs.mode === 'time') {
+      if (this._raceMode() === 'time') {
         txt = String(Math.max(0, Math.ceil(this.prefs.duration - this.elapsedSec)));
-      } else if (this.prefs.mode === 'practice') {
+      } else if (this._raceMode() === 'practice') {
         txt = String(this.completedWords);
       } else {
         txt = `${this.completedWords}/${this.words.length}`;
@@ -659,8 +669,13 @@
       this._focusInput();
     }
 
+    _isRoomModalOpen() {
+      const m = document.getElementById('roomBackdrop');
+      return !!m && !m.classList.contains('hidden');
+    }
+
     _focusInput() {
-      if (this._isNameModalOpen()) return;
+      if (this._isNameModalOpen() || this._isRoomModalOpen()) return;
       this._resetHiddenSentinel();
       this.dom.hiddenInput.focus({ preventScroll: true });
       this.dom.focusOverlay.classList.add('hidden');
@@ -669,7 +684,12 @@
     /* ----------------------------------------------------------------------
        Reset / Setup New Race (Idle on grid until first keystroke!)
        ---------------------------------------------------------------------- */
-    resetRace() {
+    resetRace(fromRoom) {
+      // Restart / mode change during a room race goes back to the room lobby
+      if (this.roomRace && !fromRoom) {
+        if (this.roomHooks && this.roomHooks.onLeaveRace) this.roomHooks.onLeaveRace();
+        return;
+      }
       this.phase = 'ready';
       this._setRestartArmed(false);
       if (this.dom && this.dom.mtLive) { this.dom.mtLive.classList.remove('show'); this.dom.mtLive.textContent = ''; }
@@ -678,7 +698,9 @@
       this.dom.startHintPill.classList.remove('hidden-hint');
 
       // Generate non-repeating text
-      const passage = TCR.TextLibrary.getRaceText(this.prefs.topic, this.prefs.level, this.prefs.mode);
+      const passage = this.roomRace
+        ? this.roomRace.passage
+        : TCR.TextLibrary.getRaceText(this.prefs.topic, this.prefs.level, this.prefs.mode);
       this.words = passage.split(' ');
       this.wordIdx = 0;
       this.typedInWord = '';
@@ -704,9 +726,9 @@
       // Ghost
       this.ghostSamples = [[0, 0]];
       this.lastGhostSample = 0;
-      this.activeGhostRecord = this.prefs.mode === 'ghost' ? this._getSavedGhost() : null;
+      this.activeGhostRecord = (this.prefs.mode === 'ghost' && !this.roomRace) ? this._getSavedGhost() : null;
 
-      if (this.prefs.mode === 'ghost') {
+      if (this.prefs.mode === 'ghost' && !this.roomRace) {
         this.dom.metaGhostLabel.classList.remove('hidden');
         this.dom.metaGhostLabel.textContent = this.activeGhostRecord
           ? `ghost pb: ${this.activeGhostRecord.wpm.toFixed(1)} wpm`
@@ -736,7 +758,12 @@
       this.dom.hudProgressFill.style.width = '0%';
       this._updateNitroHud();
 
-      if (this.prefs.mode === 'time') {
+      if (this.roomRace) {
+        this.dom.hudTimer.textContent = '0:00.0';
+        this.dom.hudRank.classList.remove('hidden');
+        this.dom.hudRank.textContent = '1st';
+        this.dom.hudProgressWrap.classList.remove('hidden');
+      } else if (this.prefs.mode === 'time') {
         this.dom.hudTimer.textContent = this._formatTime(this.prefs.duration);
         this.dom.hudRank.classList.add('hidden');
         this.dom.hudProgressWrap.classList.add('hidden');
@@ -773,7 +800,37 @@
         finalWpm: 0
       });
 
-      if (this.prefs.mode === 'bots') {
+      if (this.roomRace) {
+        // Real players: each one keeps the lane the server gave them
+        const me = this.roomRace.players.find((p) => p.id === this.roomRace.youId);
+        const myLane = me ? me.lane : 3;
+        this.playerCar.laneIndex = myLane;
+        this.playerCar.name = me ? me.name : this.playerCar.name;
+        for (const p of this.roomRace.players) {
+          if (p.id === this.roomRace.youId) {
+            this.cars.push(this.playerCar);
+            continue;
+          }
+          // The red flame car is yours; whoever has lane 4 gets the car of your lane instead
+          let look = TCR.CAR_MODELS[p.lane] || TCR.CAR_MODELS[0];
+          if (look.id === 'player') look = TCR.CAR_MODELS[myLane] || TCR.CAR_MODELS[0];
+          this.cars.push(Object.assign({}, look, {
+            id: 'remote_' + p.id,
+            remoteId: p.id,
+            isRemote: true,
+            name: p.name,
+            laneIndex: p.lane,
+            progress: 0,
+            targetProgress: 0,
+            speed: 0,
+            wheelAngle: 0,
+            nitroActive: false,
+            finished: false,
+            finishTime: null,
+            finalWpm: 0
+          }));
+        }
+      } else if (this.prefs.mode === 'bots') {
         const baseWpm = BOT_WPM_BASE[this.prefs.difficulty] || 50;
         // Spread the 4 bots naturally around target difficulty WPM
         const multipliers = [0.88, 0.96, 1.04, 1.11];
@@ -854,7 +911,7 @@
     }
 
     _appendMoreWordsIfNeeded() {
-      if (this.prefs.mode !== 'time' && this.prefs.mode !== 'practice') return;
+      if (this._raceMode() !== 'time' && this._raceMode() !== 'practice') return;
       if (this.words.length - this.wordIdx > 28) return;
 
       const more = TCR.TextLibrary.getMoreWords(this.prefs.topic, this.prefs.level);
@@ -915,6 +972,9 @@
 
       // Ignore leading space before race begins
       if (this.phase === 'ready' && ch === ' ') return;
+
+      // In a room the race starts together after the countdown
+      if (this.phase === 'ready' && this.roomRace) return;
 
       // START RACE ON FIRST KEYSTROKE!
       if (this.phase === 'ready') {
@@ -1019,7 +1079,7 @@
 
       // Instant finish when the final letter of the final word is typed accurately!
       if (
-        this.prefs.mode !== 'time' &&
+        this._raceMode() !== 'time' &&
         this.wordIdx === this.words.length - 1 &&
         this.typedInWord === targetWord
       ) {
@@ -1229,7 +1289,7 @@
         }
 
         // Player progress calculation
-        const isEndless = this.prefs.mode === 'time';
+        const isEndless = this.prefs.mode === 'time' && !this.roomRace;
         if (isEndless) {
           // Endless smooth drive proportional to characters typed + nitro surge
           const targetProg = (currentCorrectChars / 220) + this.nitroVisualSurge * 1.4;
@@ -1260,7 +1320,7 @@
             ]);
           }
 
-          if (this.prefs.mode !== 'practice') {
+          if (this._raceMode() !== 'practice') {
             this.dom.hudTimer.textContent = this._formatTime(this.elapsedSec);
           }
           this.dom.hudProgressFill.style.width = `${(baseProgress * 100).toFixed(1)}%`;
@@ -1272,6 +1332,16 @@
         // Update Opponent Bots or Ghost Car
         for (const car of this.cars) {
           if (car.id === 'player') continue;
+
+          if (car.isRemote) {
+            // Other players: glide smoothly toward the latest position from the server
+            const prev = car.progress;
+            const target = car.finished ? Math.max(1, car.progress) : car.targetProgress;
+            car.progress += (target - car.progress) * Math.min(1, dt * 6);
+            car.speed = Math.max(0, ((car.progress - prev) * this.trackLengthPx) / dt);
+            car.wheelAngle += (car.speed * dt) / 14;
+            continue;
+          }
 
           if (car.isGhost && this.activeGhostRecord) {
             const gProg = this._sampleGhostProgress(this.activeGhostRecord.samples, this.elapsedSec);
@@ -1356,7 +1426,8 @@
           nitroDuration: NITRO_DURATION,
           goFlashTimer: this.goFlashTimer,
           trackLengthPx: this.trackLengthPx,
-          endless: this.prefs.mode === 'time'
+          endless: this.prefs.mode === 'time' && !this.roomRace,
+          roomWaiting: !!this.roomRace && this.phase === 'ready'
         },
         dt
       );
@@ -1420,7 +1491,7 @@
       this.dom.nitroToast.classList.remove('show');
       this.sound.finishChime();
 
-      const finalTime = this.prefs.mode === 'time'
+      const finalTime = (this.prefs.mode === 'time' && !this.roomRace)
         ? this.prefs.duration
         : Math.max(0.2, (performance.now() - this.startTimeMs) / 1000);
 
@@ -1436,7 +1507,7 @@
       this.playerCar.finished = true;
       this.playerCar.finishTime = finalTime;
       this.playerCar.finalWpm = finalWpm;
-      if (this.prefs.mode !== 'time') {
+      if (this.prefs.mode !== 'time' || this.roomRace) {
         this.playerCar.progress = 1;
       }
 
@@ -1445,7 +1516,7 @@
 
       // Estimate finish time for any bots still on track
       for (const c of this.cars) {
-        if (c.id === 'player') continue;
+        if (c.id === 'player' || c.isRemote) continue;
         if (!c.finished) {
           if (c.isGhost && this.activeGhostRecord) {
             c.finishTime = this.activeGhostRecord.time;
@@ -1461,7 +1532,7 @@
 
       // Save career PB & Ghost record in localStorage
       this.stats.totalRaces++;
-      if (this.playerRank === 1 && (this.prefs.mode === 'bots' || this.prefs.mode === 'ghost')) {
+      if (this.playerRank === 1 && (this.roomRace || this.prefs.mode === 'bots' || this.prefs.mode === 'ghost')) {
         this.stats.wins++;
       }
 
@@ -1475,7 +1546,7 @@
 
       // Save ghost curve if non-endless mode and faster than previous ghost
       let ghostUpdated = false;
-      if (this.prefs.mode !== 'time') {
+      if (this.prefs.mode !== 'time' && !this.roomRace) {
         this.ghostSamples.push([Number(finalTime.toFixed(2)), 1]);
         const key = this._getGhostKey();
         const prev = this.ghosts[key];
@@ -1501,7 +1572,7 @@
       const totalRacers = this.cars.length;
       this.dom.resPlaced.textContent = totalRacers > 1
         ? `${this.playerRank}/${totalRacers}`
-        : (this.prefs.mode === 'time' ? `${this.prefs.duration}s` : 'DONE');
+        : (this._raceMode() === 'time' ? `${this.prefs.duration}s` : 'DONE');
 
       this.dom.resTime.textContent = this._formatTimeDetailed(finalTime);
       this.dom.resWpm.innerHTML = `${finalWpm.toFixed(1)} <small>WPM</small>`;
@@ -1531,6 +1602,10 @@
 
       this.dom.resultsBackdrop.classList.remove('hidden');
       this._drawWpmChart();
+
+      if (this.roomRace && this.roomHooks && this.roomHooks.onFinish) {
+        this.roomHooks.onFinish({ wpm: finalWpm, acc: finalAcc, time: finalTime });
+      }
     }
 
     _drawWpmChart() {
