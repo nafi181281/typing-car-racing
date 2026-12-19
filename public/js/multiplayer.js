@@ -9,6 +9,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const NAME_KEY = 'tcr_player_name';
+  const SESSION_KEY = 'tcr_room_session';
 
   class RoomClient {
     constructor(app) {
@@ -22,6 +23,9 @@
       this.countdownTimer = null;
       this.pending = null;   // message to send once connected
       this.reconnectTries = 0;
+      this.reconnecting = false;
+      this.session = null;   // { code, token } to get the seat back after a drop
+      this.afterResume = null;
 
       this.dom = {
         backdrop: $('roomBackdrop'),
@@ -37,7 +41,6 @@
         btnStart: $('btnRoomStart'),
         btnLeave: $('btnRoomLeave'),
         btnCopy: $('btnRoomCopy'),
-        btnCopyLink: $('btnRoomCopyLink'),
         codeBig: $('roomCodeBig'),
         playerList: $('roomPlayers'),
         waitText: $('roomWaitText'),
@@ -57,7 +60,7 @@
       };
 
       this._bind();
-      this._checkLink();
+      this._resumeSaved();
     }
 
     /* ---------------- UI wiring ---------------- */
@@ -95,11 +98,16 @@
       });
       this.dom.btnLeave.addEventListener('click', () => this.leave());
       this.dom.btnCopy.addEventListener('click', () => this._copy(this.room ? this.room.code : '', this.dom.btnCopy, 'Copied!'));
-      this.dom.btnCopyLink.addEventListener('click', () => {
-        if (!this.room) return;
-        const link = `${location.origin}${location.pathname}?room=${this.room.code}`;
-        this._copy(link, this.dom.btnCopyLink, 'Link copied!');
-      });
+      this.dom.codeBig.addEventListener('click', () => this._copy(this.room ? this.room.code : '', this.dom.btnCopy, 'Copied!'));
+
+      // Coming back to the tab (e.g. after sending the code on WhatsApp): reconnect at once
+      const wake = () => {
+        if (document.visibilityState === 'hidden') return;
+        if (this.session && (!this.ws || this.ws.readyState > 1)) this._reconnectNow();
+      };
+      document.addEventListener('visibilitychange', wake);
+      global.addEventListener('online', wake);
+      global.addEventListener('pageshow', wake);
 
       // "Race again" on the results card goes back to the room in a room race
       this.dom.raceAgain.addEventListener('click', (e) => {
@@ -115,17 +123,55 @@
       });
     }
 
-    _checkLink() {
-      const m = /[?&]room=(\d{6})/.exec(location.search);
-      if (!m) return;
-      this.dom.code.value = m[1];
-      // Wait for the name dialog if the player has no name yet
-      const tryOpen = () => {
-        if (this.app._isNameModalOpen()) return setTimeout(tryOpen, 400);
+    // After a reload or a closed tab on the phone, take the same seat back
+    _resumeSaved() {
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { /* ignore */ }
+      if (!saved || !saved.code || !saved.token) return;
+      this.session = saved;
+      this.silentResume = true;
+      this._reconnectNow();
+    }
+
+    _saveSession() {
+      try {
+        if (this.session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(this.session));
+        else sessionStorage.removeItem(SESSION_KEY);
+      } catch { /* ignore */ }
+    }
+
+    _reconnectNow() {
+      if (!this.session) return;
+      clearTimeout(this.reconnectTimer);
+      this.reconnecting = true;
+      this.pending = { type: 'resume', code: this.session.code, token: this.session.token, inRace: this.inRace };
+      if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(this.pending)); this.pending = null; return; }
+      this._connect();
+    }
+
+    _scheduleReconnect() {
+      this.reconnectTries++;
+      // Seats are kept for 3 minutes on the server; keep trying a bit less than that
+      if (this.reconnectTries > 40) return this._giveUp('Connection to the room was lost. Create or join the room again.');
+      const delay = Math.min(5000, 500 * this.reconnectTries);
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = setTimeout(() => this._reconnectNow(), delay);
+    }
+
+    _giveUp(text) {
+      const silent = this.silentResume;
+      this.reconnecting = false;
+      this.silentResume = false;
+      this.session = null;
+      this.afterResume = null;
+      this._saveSession();
+      clearTimeout(this.reconnectTimer);
+      if (!this.room) return;
+      this._leftRoom();
+      if (!silent) {
         this.open();
-        if (this.app.playerName) this._join();
-      };
-      setTimeout(tryOpen, 300);
+        this._error(text);
+      }
     }
 
     _readName() {
@@ -157,13 +203,28 @@
     }
 
     _copy(text, btn, done) {
+      if (!text) return;
       const old = btn.dataset.label || btn.textContent;
       btn.dataset.label = old;
       const ok = () => { btn.textContent = done; setTimeout(() => { btn.textContent = old; }, 1400); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(ok, () => window.prompt('Copy this:', text));
+      // Older phones and plain http pages have no clipboard API: copy through a hidden box
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch { copied = false; }
+        ta.remove();
+        if (copied) ok(); else window.prompt('Copy this code:', text);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText && global.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok, fallback);
       } else {
-        window.prompt('Copy this:', text);
+        fallback();
       }
     }
 
@@ -195,6 +256,10 @@
 
     leave() {
       this._send({ type: 'leave' });
+      this.session = null;
+      this.reconnecting = false;
+      clearTimeout(this.reconnectTimer);
+      this._saveSession();
       this._leftRoom();
     }
 
@@ -216,10 +281,10 @@
       ws.onclose = () => {
         if (this.ws !== ws) return;
         this.ws = null;
-        if (this.room) {
-          this._leftRoom();
-          this.open();
-          this._error('Connection to the room was lost. Create or join the room again.');
+        if (this.session && (this.room || this.reconnecting)) {
+          if (!this.reconnecting && !this.silentResume) this._toast('Connection lost. Reconnecting…');
+          this.reconnecting = true;
+          this._scheduleReconnect();
         } else if (this.pending) {
           this._error('Could not connect to the game server. Check your internet and try again.');
           this.pending = null;
@@ -228,6 +293,11 @@
     }
 
     _send(msg) {
+      if (this.reconnecting && msg.type !== 'resume') {
+        // Progress is resent anyway; keep only the finish message for later
+        if (msg.type === 'finish') this.afterResume = msg;
+        return;
+      }
       if (this.ws && this.ws.readyState === 1) {
         this.ws.send(JSON.stringify(msg));
       } else {
@@ -239,15 +309,31 @@
     /* ---------------- Server messages ---------------- */
     _onMessage(msg) {
       switch (msg.type) {
-        case 'joined':
+        case 'joined': {
+          const resumed = !!msg.resumed;
+          const wasReconnecting = this.reconnecting && !this.silentResume;
           this.youId = msg.you;
           this.room = msg.room;
+          this.session = { code: msg.room.code, token: msg.token };
+          this._saveSession();
+          this.reconnecting = false;
+          this.reconnectTries = 0;
+          this.silentResume = false;
           this._error('');
           this._render();
-          this.dom.backdrop.classList.remove('hidden');
-          if (/[?&]room=/.test(location.search) && history.replaceState) {
-            history.replaceState(null, '', location.pathname);
+          if (resumed && this.inRace) {
+            if (this.afterResume) { this._send(this.afterResume); this.afterResume = null; }
+            // Missed the start signal while away
+            if (msg.room.status === 'racing' && this.app.phase === 'ready' && msg.room.raceNo === this.raceNo) this._go();
+            this._applyRoomToRace();
+          } else {
+            this.dom.backdrop.classList.remove('hidden');
           }
+          if (wasReconnecting) this._toast('Reconnected to the room');
+          break;
+        }
+        case 'resume_failed':
+          this._giveUp('The room was closed. Create a new room or join with a new code.');
           break;
         case 'state':
           this.room = msg.room;
@@ -453,10 +539,11 @@
         if (p.id === room.hostId) tags.push('<span class="room-tag host">host</span>');
         if (p.id === this.youId) tags.push('<span class="room-tag you">you</span>');
         let status = '';
-        if (room.status === 'racing' || room.status === 'countdown') {
+        if (p.offline) status = 'reconnecting…';
+        else if (room.status === 'racing' || room.status === 'countdown') {
           status = p.inRace ? (p.finished ? `${Math.round(p.wpm)} wpm` : 'racing…') : 'waiting';
         }
-        return `<li class="room-slot"><span class="room-dot" style="background:${colors[lane]}"></span>
+        return `<li class="room-slot${p.offline ? ' offline' : ''}"><span class="room-dot" style="background:${colors[lane]}"></span>
           <span class="room-pname">${esc(p.name)}</span>${tags.join('')}<span class="room-pstat">${status}</span></li>`;
       }).join('');
 
