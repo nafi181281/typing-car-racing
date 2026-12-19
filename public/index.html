@@ -371,7 +371,7 @@
         <div class="room-or"><span>or join a room</span></div>
         <label class="room-label" for="roomCodeInput">Room code</label>
         <div class="room-join-row">
-          <input type="text" id="roomCodeInput" class="room-input room-code-input" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="off" />
+          <input type="text" id="roomCodeInput" class="room-input room-code-input" inputmode="numeric" maxlength="20" placeholder="6-digit code" autocomplete="off" />
           <button type="button" class="room-secondary" id="btnRoomJoin">Join</button>
         </div>
         <div class="room-error hidden" id="roomError"></div>
@@ -381,11 +381,10 @@
       <div id="roomLobby" class="hidden">
         <div class="room-sub">Room code</div>
         <div class="room-code-row">
-          <span class="room-code-big" id="roomCodeBig">------</span>
+          <span class="room-code-big" id="roomCodeBig" title="Click to copy">------</span>
           <button type="button" class="room-small" id="btnRoomCopy">Copy code</button>
-          <button type="button" class="room-small" id="btnRoomCopyLink">Copy link</button>
         </div>
-        <p class="room-share">Friends open the game, click <b>play with friends</b>, enter their name and this code.</p>
+        <p class="room-share">Send this code to your friends. They open the game, click <b>play with friends</b>, type their name and this code, then press <b>Join</b>.</p>
         <div class="room-sub">Players</div>
         <ul class="room-players" id="roomPlayers"></ul>
         <div class="room-last hidden" id="roomLastResults"></div>
