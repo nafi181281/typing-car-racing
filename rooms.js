@@ -5,12 +5,15 @@
    - The host starts the race; everyone types the same text and sees
      each other's cars move live
    -------------------------------------------------------------------------- */
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const MAX_PLAYERS = 5;
 const COUNTDOWN_MS = 4000;
 const RACE_TIMEOUT_MS = 5 * 60 * 1000;
 const BROADCAST_MS = 150;
+// Keep a seat this long when a connection drops (phone switched apps, bad network)
+const GRACE_MS = 3 * 60 * 1000;
 
 const rooms = new Map(); // code -> room
 let nextId = 1;
@@ -47,6 +50,7 @@ function publicState(room) {
       finished: p.finished,
       finishTime: p.finishTime,
       inRace: p.inRace,
+      offline: !p.ws,
       left: !!p.left
     }))
   };
@@ -80,6 +84,7 @@ function uniqueName(room, name) {
 function addPlayer(room, ws, name) {
   const player = {
     id: 'p' + nextId++,
+    token: crypto.randomBytes(12).toString('hex'),
     ws,
     name: uniqueName(room, name),
     lane: freeLane(room),
@@ -104,14 +109,8 @@ function checkAllFinished(room) {
   if (racers.length === 0 || racers.every(p => p.finished)) endRace(room);
 }
 
-function removePlayer(ws) {
-  const room = rooms.get(ws.roomCode);
-  if (!room) return;
-  const player = room.players.get(ws.playerId);
-  ws.roomCode = null;
-  ws.playerId = null;
-  if (!player) return;
-
+function deletePlayer(room, player) {
+  clearTimeout(player.dropTimer);
   room.players.delete(player.id);
   if (room.players.size === 0) {
     clearTimeout(room.timeout);
@@ -119,9 +118,36 @@ function removePlayer(ws) {
     rooms.delete(room.code);
     return;
   }
-  if (room.hostId === player.id) room.hostId = room.players.keys().next().value;
+  if (room.hostId === player.id) {
+    const all = [...room.players.values()];
+    room.hostId = (all.find(p => p.ws) || all[0]).id;
+  }
   broadcast(room, { type: 'info', text: `${player.name} left the room` });
   if (room.status === 'racing' || room.status === 'countdown') checkAllFinished(room);
+  broadcastState(room);
+}
+
+// Player chose to leave: free the seat now
+function removePlayer(ws) {
+  const room = rooms.get(ws.roomCode);
+  const player = room && room.players.get(ws.playerId);
+  ws.roomCode = null;
+  ws.playerId = null;
+  if (player) deletePlayer(room, player);
+}
+
+// Connection dropped: keep the seat for a while so the player can come back
+function dropConnection(ws) {
+  const room = rooms.get(ws.roomCode);
+  const player = room && room.players.get(ws.playerId);
+  ws.roomCode = null;
+  ws.playerId = null;
+  if (!player || player.ws !== ws) return;
+  player.ws = null;
+  clearTimeout(player.dropTimer);
+  player.dropTimer = setTimeout(() => {
+    if (!player.ws && room.players.get(player.id) === player) deletePlayer(room, player);
+  }, GRACE_MS);
   broadcastState(room);
 }
 
@@ -141,7 +167,7 @@ function handle(ws, msg) {
       const p = addPlayer(r, ws, name);
       r.hostId = p.id;
       r.ticker = setInterval(() => { if (r.status === 'racing') broadcastState(r); }, BROADCAST_MS);
-      send(ws, { type: 'joined', you: p.id, room: publicState(r) });
+      send(ws, { type: 'joined', you: p.id, token: p.token, room: publicState(r) });
       break;
     }
 
@@ -152,15 +178,39 @@ function handle(ws, msg) {
       if (code.length !== 6) return send(ws, { type: 'error', text: 'The room code has 6 numbers.' });
       const r = rooms.get(code);
       if (!r) return send(ws, { type: 'error', text: `No room found with code ${code}.` });
-      if (me && room === r) return send(ws, { type: 'joined', you: me.id, room: publicState(r) });
+      if (me && room === r) return send(ws, { type: 'joined', you: me.id, token: me.token, room: publicState(r) });
       if (r.players.size >= MAX_PLAYERS) return send(ws, { type: 'error', text: 'This room is full (5 players).' });
       if (r.status === 'countdown' || r.status === 'racing') {
         return send(ws, { type: 'error', text: 'A race is running in this room. Try again when it ends.' });
       }
       if (me) removePlayer(ws);
       const p = addPlayer(r, ws, name);
-      send(ws, { type: 'joined', you: p.id, room: publicState(r) });
+      send(ws, { type: 'joined', you: p.id, token: p.token, room: publicState(r) });
       broadcast(r, { type: 'info', text: `${p.name} joined the room` });
+      broadcastState(r);
+      break;
+    }
+
+    case 'resume': {
+      const r = rooms.get(String(msg.code || ''));
+      const p = r && [...r.players.values()].find(x => x.token === msg.token);
+      if (!p) return send(ws, { type: 'resume_failed' });
+      if (me && me !== p) removePlayer(ws);
+      if (p.ws && p.ws !== ws) {
+        const old = p.ws;
+        old.roomCode = null; old.playerId = null;
+        try { old.terminate(); } catch { /* ignore */ }
+      }
+      clearTimeout(p.dropTimer);
+      p.ws = ws;
+      ws.roomCode = r.code;
+      ws.playerId = p.id;
+      // A reloaded page has lost its race; do not make the others wait for it
+      if (p.inRace && !p.finished && !msg.inRace && (r.status === 'racing' || r.status === 'countdown')) {
+        p.inRace = false;
+        checkAllFinished(r);
+      }
+      send(ws, { type: 'joined', you: p.id, token: p.token, resumed: true, room: publicState(r) });
       broadcastState(r);
       break;
     }
@@ -233,7 +283,7 @@ function attachRooms(server) {
       try { msg = JSON.parse(data); } catch { return; }
       if (msg && typeof msg.type === 'string') handle(ws, msg);
     });
-    ws.on('close', () => removePlayer(ws));
+    ws.on('close', () => dropConnection(ws));
     ws.on('error', () => {});
   });
 
