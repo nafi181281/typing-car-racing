@@ -69,6 +69,9 @@
 
       <!-- Right utility controls -->
       <div class="nav-actions">
+        <button class="room-top-btn" id="btnRoomsTop" title="Race with friends in a room" aria-label="Rooms">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>room</span>
+        </button>
         <div class="visit-chip" id="visitChip" title="Total visits (today in brackets)">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           <span class="visit-val" id="visitTotal">--</span>
@@ -207,6 +210,12 @@
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span id="playerNameLabel">set name</span>
         </button>
+        <button type="button" class="footer-room-btn" id="btnRooms" title="Create or join a room">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M13 3.13a4 4 0 0 1 0 7.75"/></svg><span>play with friends</span>
+        </button>
+        <button type="button" class="room-badge hidden" id="roomBadge" title="Open your room">
+          <span class="room-live-dot"></span><span id="roomBadgeCode">room</span>
+        </button>
         <span><kbd>tab</kbd> + <kbd>enter</kbd> - restart race</span>
         <span><kbd>ctrl</kbd> + <kbd>backspace</kbd> - delete word</span>
       </footer>
@@ -227,6 +236,10 @@
             <button class="tb-btn" data-mode="time">Time</button>
             <button class="tb-btn" data-mode="practice">Practice</button>
           </div>
+        </div>
+        <div class="drawer-section">
+          <div class="drawer-label">Multiplayer</div>
+          <button type="button" class="room-primary drawer-room-btn" id="btnRoomsDrawer">Play with friends</button>
         </div>
         <div class="drawer-section" id="mobileDiffSection">
           <div class="drawer-label">Bot Difficulty</div>
@@ -343,6 +356,49 @@
     </div>
   </div>
 
+  <!-- Multiplayer rooms -->
+  <div class="room-backdrop hidden" id="roomBackdrop" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+    <div class="room-card">
+      <button type="button" class="room-close" id="btnRoomClose" aria-label="Close">&times;</button>
+
+      <!-- Create or join -->
+      <div id="roomMenu">
+        <h2 id="roomTitle">Race with friends</h2>
+        <p>Up to 5 players race on the same text. See who types fastest.</p>
+        <label class="room-label" for="roomName">Your name</label>
+        <input type="text" id="roomName" class="room-input" maxlength="14" placeholder="Your name" spellcheck="false" autocomplete="off" />
+        <button type="button" class="room-primary" id="btnRoomCreate">Create room</button>
+        <div class="room-or"><span>or join a room</span></div>
+        <label class="room-label" for="roomCodeInput">Room code</label>
+        <div class="room-join-row">
+          <input type="text" id="roomCodeInput" class="room-input room-code-input" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="off" />
+          <button type="button" class="room-secondary" id="btnRoomJoin">Join</button>
+        </div>
+        <div class="room-error hidden" id="roomError"></div>
+      </div>
+
+      <!-- Lobby -->
+      <div id="roomLobby" class="hidden">
+        <div class="room-sub">Room code</div>
+        <div class="room-code-row">
+          <span class="room-code-big" id="roomCodeBig">------</span>
+          <button type="button" class="room-small" id="btnRoomCopy">Copy code</button>
+          <button type="button" class="room-small" id="btnRoomCopyLink">Copy link</button>
+        </div>
+        <p class="room-share">Friends open the game, click <b>play with friends</b>, enter their name and this code.</p>
+        <div class="room-sub">Players</div>
+        <ul class="room-players" id="roomPlayers"></ul>
+        <div class="room-last hidden" id="roomLastResults"></div>
+        <p class="room-wait" id="roomWaitText"></p>
+        <div class="room-error hidden" id="roomLobbyError"></div>
+        <div class="room-actions">
+          <button type="button" class="room-primary" id="btnRoomStart">Start race</button>
+          <button type="button" class="room-ghost" id="btnRoomLeave">Leave room</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Racer name entry -->
   <div class="name-backdrop hidden" id="nameBackdrop" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
     <form class="name-card" id="nameForm" autocomplete="off">
@@ -356,5 +412,6 @@
   <script src="js/texts.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/multiplayer.js"></script>
 </body>
 </html>
