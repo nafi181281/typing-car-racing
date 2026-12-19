@@ -21,7 +21,8 @@ A responsive browser-based typing racing game combining a **Nitro Type night-rai
 ```text
 typing-car-racing/
 ├── package.json      # Node.js config & scripts
-├── server.js         # Express static server
+├── server.js         # Express server, visit stats
+├── rooms.js          # Multiplayer rooms (WebSocket at /ws)
 ├── public/
 │   ├── index.html    # Entry point
 │   ├── css/
@@ -29,7 +30,8 @@ typing-car-racing/
 │   └── js/
 │       ├── texts.js
 │       ├── renderer.js
-│       └── app.js
+│       ├── app.js
+│       └── multiplayer.js
 └── README.md
 ```
 
@@ -43,6 +45,21 @@ npm start
 Then open http://localhost:3000 (change port: `PORT=4000 npm start`).
 
 Press `Tab` then `Enter` to restart (like Monkeytype).
+
+## Multiplayer Rooms
+
+Race your friends live, up to 5 players in one room.
+
+1. Click **play with friends** (or the people icon at the top).
+2. Enter your name and click **Create room**. You get a 6-digit room code.
+3. Share the code (or the **Copy link** link). Friends click **play with friends**, enter their own name and the code, then **Join**.
+4. The room creator (host) clicks **Start race** when at least 2 players are in. Everyone gets the same text and a 3-second countdown.
+5. Every car moves live. The results show the finishing order, each player's WPM and the fastest typist. **Back to room** returns to the lobby for the next race.
+
+Notes:
+- Rooms live in the server's memory. They disappear when the server restarts or when everyone leaves.
+- If the host leaves, the next player becomes host.
+- Your hosting must support WebSockets (Render, Railway, Fly.io and a normal VPS do; static-only hosts do not).
 
 ## Visit Stats
 
