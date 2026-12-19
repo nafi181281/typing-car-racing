@@ -52,13 +52,14 @@ Race your friends live, up to 5 players in one room.
 
 1. Click **play with friends** (or the people icon at the top).
 2. Enter your name and click **Create room**. You get a 6-digit room code.
-3. Share the code (or the **Copy link** link). Friends click **play with friends**, enter their own name and the code, then **Join**.
+3. Click **Copy code** (or the code itself) and send it to your friends. They click **play with friends**, enter their own name and the code, then **Join**.
 4. The room creator (host) clicks **Start race** when at least 2 players are in. Everyone gets the same text and a 3-second countdown.
 5. Every car moves live. The results show the finishing order, each player's WPM and the fastest typist. **Back to room** returns to the lobby for the next race.
 
 Notes:
 - Rooms live in the server's memory. They disappear when the server restarts or when everyone leaves.
 - If the host leaves, the next player becomes host.
+- If someone's connection drops (for example, they switch to another app to send the code), their seat is kept for 3 minutes and the game reconnects on its own. Reloading the page also brings them back to the same seat.
 - Your hosting must support WebSockets (Render, Railway, Fly.io and a normal VPS do; static-only hosts do not).
 
 ## Visit Stats
