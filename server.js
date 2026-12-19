@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { attachRooms } = require('./rooms');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -197,7 +198,10 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Typing Car Racing running at http://localhost:${PORT}`);
   console.log(`Visit stats at http://localhost:${PORT}/stats${STATS_KEY ? '?key=YOUR_KEY' : ''}`);
 });
+
+// Multiplayer rooms run on the same server at /ws
+attachRooms(server);
