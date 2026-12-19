@@ -1484,3 +1484,5 @@ html, body {
   .mt-footer > .room-badge.hidden { display: none; }
   .room-code-big { font-size: 28px; }
 }
+.room-code-big { cursor: pointer; user-select: all; }
+.room-slot.offline { opacity: 0.6; }
