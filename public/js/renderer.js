@@ -1172,7 +1172,7 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(
-          state.phase === 'racing' ? 'GO! GO! GO!' : 'TYPE TO START',
+          state.phase === 'racing' ? 'GO! GO! GO!' : (state.roomWaiting ? 'GET READY' : 'TYPE TO START'),
           podX + podW * 0.5,
           podY + podH * 0.78
         );
